@@ -767,6 +767,7 @@ require('lazy').setup({
       local servers = {
         -- See `:help lspconfig-all` for a list of all the pre-configured LSPs
 
+        pyright = {},
         rust_analyzer = {
           settings = {
             highlight = { disable = true, enable = false },
@@ -916,6 +917,27 @@ require('lazy').setup({
           {}
         )
       end, {})
+    end,
+  },
+  { -- LSP inside embedded code (uses the treesitter injections in queries/)
+    'jmbuhr/otter.nvim',
+    ft = { 'javascript', 'typescript', 'python' },
+    dependencies = { 'nvim-treesitter/nvim-treesitter' },
+    config = function()
+      require('otter').setup {}
+      local function activate(buf)
+        vim.api.nvim_buf_call(buf, function()
+          require('otter').activate { 'python', 'javascript' }
+        end)
+      end
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = { 'javascript', 'typescript', 'python' },
+        callback = function(args)
+          activate(args.buf)
+        end,
+      })
+      -- lazy-loading on ft means the triggering buffer's FileType already fired
+      activate(vim.api.nvim_get_current_buf())
     end,
   },
   { -- Autocompletion
